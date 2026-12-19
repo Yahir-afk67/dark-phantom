@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DARK PHANTOM</title>
+<style>
+:root{color-scheme:dark;--purple:#a855f7;--glow:#8b5cf6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#281044 0,#100b19 45%,#07070b 100%);color:#f5efff;font-family:Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 5vw;border-bottom:1px solid #67359a;background:#09070dcc}
+.logo{font-weight:900;letter-spacing:3px;color:#d9b7ff;font-size:clamp(18px,3vw,26px);text-shadow:0 0 14px #9333ea}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+button{border:1px solid #9854d5;background:#160d24;color:#f5eaff;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer}
+button:hover{background:#35144f;box-shadow:0 0 15px #9333ea}
+main{width:min(900px,90vw);margin:10vh auto;text-align:center}
+h1{font-size:clamp(30px,6vw,58px);letter-spacing:5px;margin:0 0 12px;text-shadow:0 0 22px #9333ea}
+.sub{color:#c5a8df;margin-bottom:42px}
+.panel{border:1px solid #7135a0;background:#0c0914dd;border-radius:18px;padding:clamp(24px,5vw,48px);box-shadow:0 0 35px #581c8733}
+#open{font-size:20px;padding:18px 32px;border-color:#c084fc;box-shadow:0 0 20px #9333ea55}
+#fileName{margin:18px 0;color:#cbb4e8;overflow-wrap:anywhere}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+small{display:block;color:#9988ad;margin-top:28px;line-height:1.5}
+#recentList{margin-top:18px;color:#cdb8e5}
+input{display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">DARK PHANTOM</div><nav>
+<button id="newTab">NEW TAB</button><button id="recent">RECENT</button><button id="full">FULLSCREEN</button>
+</nav></header>
+<main>
+<h1>DARK PHANTOM</h1><div class="sub">PRIVATE FILE VIEWER · DESKTOP EDITION</div>
+<section class="panel">
+<button id="open">＋ OPEN FILE</button>
+<input id="picker" type="file" accept=".html,.htm,text/html">
+<div id="fileName">No hay ningún archivo seleccionado.</div>
+<div class="actions"><button id="launch">ABRIR EN NUEVA PESTAÑA</button></div>
+<div id="recentList"></div>
+<small>Usa únicamente archivos HTML de juegos que hayas creado o en los que confíes. Los archivos se procesan localmente en este navegador; no subas archivos desconocidos.</small>
+</section>
+</main>
+<script>
+const picker=document.getElementById('picker');
+let chosen=null, currentUrl=null, recent=[];
+document.getElementById('open').onclick=()=>picker.click();
+picker.onchange=()=>{chosen=picker.files[0]||null;document.getElementById('fileName').textContent=chosen?chosen.name:'No hay ningún archivo seleccionado.';};
+function launch(){
+ if(!chosen){alert('Primero selecciona un archivo HTML con OPEN FILE.');return;}
+ if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null;}
+ currentUrl=URL.createObjectURL(chosen);
+ const tab=window.open(currentUrl,'_blank','noopener');
+ if(!tab){alert('El navegador bloqueó la pestaña. Permite las ventanas emergentes para este archivo y vuelve a intentarlo.');return;}
+ recent.unshift({name:chosen.name,time:new Date().toLocaleTimeString()});
+ recent=recent.slice(0,8);
+}
+document.getElementById('launch').onclick=launch;
+document.getElementById('newTab').onclick=launch;
+document.getElementById('recent').onclick=()=>{const el=document.getElementById('recentList');el.textContent=recent.length?'Recientes: '+recent.map(x=>x.name+' ('+x.time+')').join(' · '):'Todavía no hay archivos recientes.';};
+document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
+window.addEventListener('pagehide',()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);});
+</script>
+</body>
+</html>
